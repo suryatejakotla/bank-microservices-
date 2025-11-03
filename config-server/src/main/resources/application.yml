@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: file:///D:/Tasks/BankApplicationMicroservices-master/git-localconfig
+          default-label: master
+          clone-on-start: true
+server:
+  port: 8888
