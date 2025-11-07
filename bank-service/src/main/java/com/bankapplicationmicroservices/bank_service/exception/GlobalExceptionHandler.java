@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -54,7 +56,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ExceptionResponce> handleHighValueTransaction(HighValueTransactionException ex, HttpServletRequest req){
         ExceptionResponce response = new ExceptionResponce(
                 LocalDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.FORBIDDEN.value(),
                 "High Value Transaction",
                 ex.getMessage(),
                 req.getRequestURI()
@@ -66,25 +68,46 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ExceptionResponce> handleInsufficientFunds(InsufficientFundsException ex, HttpServletRequest req){
         ExceptionResponce response = new ExceptionResponce(
                 LocalDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.UNPROCESSABLE_ENTITY.value(),
                 "Insufficient Funds",
                 ex.getMessage(),
                 req.getRequestURI()
         );
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
+    @ExceptionHandler(UnauthorizedAccessException.class)
+    public ResponseEntity<ExceptionResponce> handleUnauthorizedAccess(UnauthorizedAccessException ex, HttpServletRequest req) {
+        ExceptionResponce response = new ExceptionResponce(
+                LocalDateTime.now(),
+                HttpStatus.FORBIDDEN.value(),
+                "Unauthorized Access",
+                ex.getMessage(),
+                req.getRequestURI()
+        );
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
+    }
+    @ExceptionHandler(DuplicateAccountException.class)
+    public ResponseEntity<Map<String, Object>> handleDuplicateAccount(DuplicateAccountException ex) {
+        Map<String, Object> error = new HashMap<>();
+        error.put("timestamp", LocalDateTime.now());
+        error.put("status", HttpStatus.CONFLICT.value());
+        error.put("error", "Conflict");
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+    }
 
     @ExceptionHandler(NotACustomerException.class)
     public ResponseEntity<ExceptionResponce> handleNotACustomer(NotACustomerException ex, HttpServletRequest req){
         ExceptionResponce response = new ExceptionResponce(
                 LocalDateTime.now(),
-                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.FORBIDDEN.value(),
                 "Not a Customer",
                 ex.getMessage(),
                 req.getRequestURI()
         );
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ExceptionResponce> handleAll(Exception ex, WebRequest request) {
         ex.printStackTrace();

@@ -19,17 +19,20 @@ public class CustomerController {
     private final CustomerService customerService;
 
     @GetMapping(path="/")
-    public String bankApplication()
-    {
-
+    public String bankApplication(){
         return "Customer-Service";
     }
 
-    @PostMapping(path="/create")
-    public ResponseEntity<CustomerDto> createCustomer(@RequestBody @Valid CustomerDto customerDto){
+    @PostMapping(path="/create/{id}")
+    public ResponseEntity<CustomerDto> createCustomer(@RequestBody @Valid CustomerDto customerDto,
+                                                      @PathVariable Long id) {
+
+        customerDto.setCustomerId(id);
+
         CustomerDto created = customerService.createCustomer(customerDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
+
 
     @GetMapping(path="/{id}")
     public CustomerDto getCustomerById(@PathVariable Long id){
@@ -52,4 +55,3 @@ public class CustomerController {
     }
 
 }
-

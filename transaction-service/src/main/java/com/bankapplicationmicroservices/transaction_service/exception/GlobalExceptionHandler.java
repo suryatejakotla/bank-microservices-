@@ -4,6 +4,7 @@ package com.bankapplicationmicroservices.transaction_service.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
@@ -23,6 +24,17 @@ public class GlobalExceptionHandler {
                 req.getRequestURI()
         );
         return new ResponseEntity<>(exceptionResponce,HttpStatus.NOT_FOUND);
+    }
+    @ExceptionHandler(UnauthorizedAccessException.class)
+    public ResponseEntity<ExceptionResponce> handleUnauthorizedAccess(UnauthorizedAccessException ex, HttpServletRequest req) {
+        ExceptionResponce response = new ExceptionResponce(
+                LocalDateTime.now(),
+                HttpStatus.FORBIDDEN.value(),
+                "Unauthorized Access",
+                ex.getMessage(),
+                req.getRequestURI()
+        );
+        return new ResponseEntity<>(response, HttpStatus.FORBIDDEN);
     }
 
 

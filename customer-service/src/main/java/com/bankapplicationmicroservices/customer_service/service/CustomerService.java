@@ -20,6 +20,7 @@ public class CustomerService {
 
     public CustomerDto createCustomer(CustomerDto dto){
         Customer entity = customerMapper.toEntity(dto);
+        entity.setCustomerId(dto.getCustomerId());   // <-- ADD THIS LINE (use setId(...) if your field name is 'id')
         Customer saved = customerRepo.save(entity);
         return customerMapper.toDto(saved);
     }
@@ -29,6 +30,7 @@ public class CustomerService {
                 .orElseThrow(() -> new CustomerNotFoundException("Customer with id- " + id + " is not exists"));
         return customerMapper.toDto(customer);
     }
+
 
     public List<CustomerDto> getAllCustomers(){
         return customerMapper.toDtoList(customerRepo.findAll());
@@ -48,5 +50,3 @@ public class CustomerService {
         return customerMapper.toDto(saved);
     }
 }
-
-

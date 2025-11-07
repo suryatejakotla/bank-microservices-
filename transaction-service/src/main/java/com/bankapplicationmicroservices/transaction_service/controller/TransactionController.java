@@ -8,6 +8,7 @@ import com.bankapplicationmicroservices.transaction_service.service.TransactionS
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,16 +20,14 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class TransactionController {
     private final TransactionService transactionService;
-// internal calling while doing any witdhdraw or deposit operation on bank account
+
     @PostMapping("/create")
-    public void create(@RequestBody TransactionDto txDto)
-    {
+    public void create(@RequestBody TransactionDto txDto){
         transactionService.record(txDto);
     }
 
     @PutMapping("/transfer")
-    public void transfer(@RequestBody TransferRequestDto dto)
-    {
+    public void transfer(@RequestBody TransferRequestDto dto){
         transactionService.transfer(dto.getFromAccountId(), dto.getToAccountId(), dto.getAmount());
     }
 
@@ -40,5 +39,10 @@ public class TransactionController {
     @GetMapping("/{id}")
     public Transaction get(@PathVariable UUID id){
         return transactionService.byId(id).orElseThrow(() -> new RuntimeException("Transaction not found: "+id));
+    }
+    @GetMapping("/account/{accountId}")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Transaction> getByAccount(@PathVariable Long accountId) {
+        return transactionService.forAccount(accountId);
     }
 }

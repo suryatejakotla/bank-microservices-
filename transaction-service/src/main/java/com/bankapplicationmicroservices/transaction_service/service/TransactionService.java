@@ -7,7 +7,7 @@ import com.bankapplicationmicroservices.transaction_service.entity.Transaction;
 import com.bankapplicationmicroservices.transaction_service.entity.TransactionType;
 import com.bankapplicationmicroservices.transaction_service.exception.BankAccountNotFoundException;
 import com.bankapplicationmicroservices.transaction_service.exception.HighValueTransactionException;
-import com.bankapplicationmicroservices.transaction_service.exception.InsufficientFundsException;
+
 import com.bankapplicationmicroservices.transaction_service.repository.TransactionRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -100,14 +100,8 @@ public class TransactionService {
         }
     }
 
-    public List<Transaction> list()
-    {
-        return repo.findAll();
-    }
-    public Optional<Transaction> byId(UUID id)
-    {
-        return repo.findById(id);
-    }
+    public List<Transaction> list() { return repo.findAll(); }
+    public Optional<Transaction> byId(UUID id) { return repo.findById(id); }
     public List<Transaction> forAccount(Long accountId) {
         return repo.findByFromAccountIdOrToAccountIdOrderByTimeStampDesc(accountId, accountId);
     }
