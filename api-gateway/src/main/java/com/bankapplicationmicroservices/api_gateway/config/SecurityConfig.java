@@ -23,6 +23,9 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.authorization.AuthorizationContext;
 import org.springframework.security.web.server.util.matcher.PathPatternParserServerWebExchangeMatcher;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.spec.SecretKeySpec;
@@ -50,32 +53,47 @@ public class SecurityConfig {
         var key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
         return NimbusReactiveJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
     }
-
-
     @Bean
     public Converter<Jwt, Mono<JwtAuthenticationToken>> jwtAuthConverter() {
         return (Jwt jwt) -> {
+            // Extract roles claim
             List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles == null) {
+
+            // Use CollectionUtils to handle null/empty collections safely
+            if (CollectionUtils.isEmpty(roles)) {
                 Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-                if (realmAccess != null) {
+
+                // Using  ObjectUtils for generic null check on map object
+                if (!ObjectUtils.isEmpty(realmAccess)) {
                     Object ra = realmAccess.get("roles");
-                    if (ra instanceof Collection<?> c) {
-                        roles = c.stream().filter(String.class::isInstance).map(String.class::cast).toList();
+
+                    if (ra instanceof Collection<?> c && !CollectionUtils.isEmpty(c)) {
+                        roles = c.stream()
+                                .filter(String.class::isInstance)
+                                .map(String.class::cast)
+                                .toList();
                     }
                 }
             }
-            if (roles == null) roles = List.of();
+            // If still empty, assign an empty list
+            if (CollectionUtils.isEmpty(roles)) {
+                roles = List.of();
+            }
 
+            // Map roles to authorities
             var authorities = roles.stream()
                     .map(r -> r.startsWith("ROLE_") ? r : "ROLE_" + r)
                     .map(SimpleGrantedAuthority::new)
                     .toList();
 
+            // Extract username safely using StringUtils and ObjectUtils
             String name = jwt.getClaimAsString("userId");
-            if (name == null || name.isBlank()) name = jwt.getSubject();
-            if (name == null || name.isBlank()) name = jwt.getClaimAsString("preferred_username");
-            if (name == null || name.isBlank()) name = "user";
+
+            if (!StringUtils.hasText(name)) name = jwt.getSubject();
+            if (!StringUtils.hasText(name)) name = jwt.getClaimAsString("preferred_username");
+
+            // Fallback default username check using ObjectUtils (covers null or empty)
+            if (ObjectUtils.isEmpty(name)) name = "user";
 
             return Mono.just(new JwtAuthenticationToken(jwt, authorities, name));
         };
